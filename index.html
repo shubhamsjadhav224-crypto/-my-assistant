@@ -322,6 +322,38 @@ function clearAll(){
 }
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 refresh();loadDiet();
-</script>
+function importOldData() {
+  if (localStorage.getItem('ma_old_import_v1')) {
+    alert('Data pehle hi import ho chuka hai.');
+    return;
+  }
+
+  let diet = get('diet');
+  diet.push({
+    date: '2026-12-24',
+    checks: [true, true, true, true, false, false],
+    note: 'Breakfast: small plate sheera. Lunch: 3 chapati + 1 subji. Tea + Parle-G. Dinner: 1 bhakri + kanda chutney.'
+  });
+  put('diet', diet);
+
+  let weights = get('weights');
+  [{date:'2026-12-10',kg:74},{date:'2026-12-25',kg:75.2}]
+    .forEach(w => {
+      if (!weights.some(x => x.date === w.date && Number(x.kg) === w.kg)) {
+        weights.push(w);
+      }
+    });
+  put('weights', weights);
+
+  localStorage.setItem('ma_old_import_v1', 'yes');
+  refresh();
+  alert('Old data imported!');
+}
+
+const importButton = document.createElement('button');
+importButton.textContent = 'Import My Old Data';
+importButton.onclick = importOldData;
+document.querySelector('#reports .card').appendChild(importButton);</script>
+   
 </body>
 </html>
