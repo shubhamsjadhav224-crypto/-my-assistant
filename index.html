@@ -159,7 +159,65 @@ nav button.active{color:var(--blue);background:var(--pale)}
 <button data-page="reports" onclick="show('reports')">☷<br>Settings</button>
 </nav>
 
-<script>
+
+function importOldData() {
+  if (localStorage.getItem('ma_old_import_v1')) {
+    alert('Old data pehle hi import ho chuka hai.');
+    return;
+  }
+
+  // Purana diet record
+  let diet = get('diet');
+  const oldDiet = {
+    date: '2026-12-24',
+    checks: [true, true, true, true, false, false],
+    note: '9:30 AM: 1 small plate sheera. 1 PM: 3 chapati + 1 subji. 4 PM: 1 cup tea + 1 Parle-G pack. Dinner: 1 bhakri + kanda chutney.'
+  };
+  if (!diet.some(x => x.date === oldDiet.date)) {
+    diet.push(oldDiet);
+    put('diet', diet);
+  }
+
+  // Weight history
+  let weights = get('weights');
+  [
+    { date: '2026-12-10', kg: 74 },
+    { date: '2026-12-25', kg: 75.2 }
+  ].forEach(w => {
+    if (!weights.some(x => x.date === w.date && Number(x.kg) === w.kg)) {
+      weights.push(w);
+    }
+  });
+  put('weights', weights);
+
+  // Workshop record
+  let workshop = get('workshop');
+  const ticket = 'UVTS-2370, UVTS-2369, UVTS-2368';
+  if (!workshop.some(x => (x.values || []).join(' ').includes('UVTS-2370'))) {
+    workshop.unshift({
+      date: '2026-12-30',
+      values: [
+        ticket,
+        'Customer: KHV Mobility | Location: Baner, Pune | Total vehicles: 05 | Models: F77 and X47 Venom'
+      ]
+    });
+    put('workshop', workshop);
+  }
+
+  localStorage.setItem('ma_old_import_v1', 'yes');
+  refresh();
+  loadDiet();
+  alert('Available old records imported successfully!');
+}
+
+const importButton = document.createElement('button');
+importButton.textContent = 'Import My Old Data';
+importButton.style.marginTop = '12px';
+importButton.onclick = importOldData;
+
+const reportCard = document.querySelector('#reports .card');
+if (reportCard) reportCard.appendChild(importButton);
+
 const keys=['diet','weights','expenses','workshop','inventory','knowledge','tasks'];
 const get=k=>{try{return JSON.parse(localStorage.getItem('ma_'+k)||'[]')}catch(e){return []}};
 const put=(k,v)=>localStorage.setItem('ma_'+k,JSON.stringify(v));
